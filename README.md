@@ -7,7 +7,7 @@ It runs on one server with Docker: `web` (nginx), `api` (save service, several c
 ## Install on the VPS
 
 You need Docker with the compose plugin, and a web address that points to the VPS.
-The examples use `hop.onpointdev.site`.
+The examples use `networklab.api.onpointdev.site`.
 
     git clone https://github.com/MrSolution03/first-hop.git
     cd first-hop
@@ -25,14 +25,15 @@ Create your private sync code. It is shown once, so write it down:
 
 The course listens on port 8010 inside the VPS only. Your existing web server makes it public.
 
-1. DNS: add a record for `hop` that points to the VPS.
+1. DNS: in Cloudflare, add an A record named `networklab.api` with the VPS IP address. Set it to "DNS only"
+   (grey cloud): Cloudflare's free certificate does not cover names with two levels, so the VPS makes its own.
 2. Add the site to the web server you already use.
 
 nginx (save as `/etc/nginx/sites-available/first-hop`, link it in `sites-enabled`):
 
     server {
         listen 80;
-        server_name hop.onpointdev.site;
+        server_name networklab.api.onpointdev.site;
         location / {
             proxy_pass http://127.0.0.1:8010;
             proxy_set_header Host $host;
@@ -40,11 +41,11 @@ nginx (save as `/etc/nginx/sites-available/first-hop`, link it in `sites-enabled
     }
 
     sudo nginx -t && sudo systemctl reload nginx
-    sudo certbot --nginx -d hop.onpointdev.site
+    sudo certbot --nginx -d networklab.api.onpointdev.site
 
 Caddy (in the Caddyfile):
 
-    hop.onpointdev.site {
+    networklab.api.onpointdev.site {
         reverse_proxy 127.0.0.1:8010
     }
 
