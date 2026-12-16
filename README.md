@@ -27,27 +27,12 @@ The course listens on port 8010 inside the VPS only. Your existing web server ma
 
 1. DNS: in Cloudflare, add an A record named `networklab.api` with the VPS IP address. Set it to "DNS only"
    (grey cloud): Cloudflare's free certificate does not cover names with two levels, so the VPS makes its own.
-2. Add the site to the web server you already use.
+2. Open ports 80 and 443 in the firewall, then run:
 
-nginx (save as `/etc/nginx/sites-available/first-hop`, link it in `sites-enabled`):
+       sudo ./setup-https.sh
 
-    server {
-        listen 80;
-        server_name networklab.api.onpointdev.site;
-        location / {
-            proxy_pass http://127.0.0.1:8010;
-            proxy_set_header Host $host;
-        }
-    }
-
-    sudo nginx -t && sudo systemctl reload nginx
-    sudo certbot --nginx -d networklab.api.onpointdev.site
-
-Caddy (in the Caddyfile):
-
-    networklab.api.onpointdev.site {
-        reverse_proxy 127.0.0.1:8010
-    }
+The script finds nginx or Caddy on the VPS and adds only this site. If no web server is there, it starts
+a Caddy container. The certificate comes from Let's Encrypt, is free, and renews by itself.
 
 Open the address on each device, go to My progress, and enter the sync code once.
 

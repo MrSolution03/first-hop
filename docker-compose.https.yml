@@ -1,0 +1,13 @@
+# Used only when the VPS has no other web server on ports 80 and 443.
+# Caddy gets the certificate and renews it by itself.
+services:
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:?Set DOMAIN in .env} --to web:80
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy-data:/data"]
+    depends_on: [web]
+
+volumes:
+  caddy-data:
